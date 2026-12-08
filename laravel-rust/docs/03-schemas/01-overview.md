@@ -61,7 +61,7 @@ Text::new("Publication summary")
     .weight(TextWeight::Semibold)
 ```
 
-Sizes are `TextSize::Xs`, `Sm` (the default), `Md`, `Lg`, and `Xl`. Weights are `TextWeight::Normal` (the default), `Medium`, `Semibold`, and `Bold`. Both setters also take a closure or an [expression](expressions).
+Sizes are `TextSize::Xs`, `Sm`, `Md`, `Lg`, and `Xl`. Weights are `TextWeight::Normal`, `Medium`, `Semibold`, and `Bold`. Both setters also take a closure or an [expression](expressions). Without an explicit size or weight, ordinary text uses the theme's body size and normal weight, while badges use its caption size and medium weight.
 
 ## Showing text as a badge
 
@@ -76,7 +76,7 @@ Text::new("Published")
     .badge(true)
 ```
 
-The badge keeps the text's size and weight; it changes only its presentation. It is not a button or link, adds no keyboard stop, and does not announce updates as a live region. Content remains escaped text. Use an action when the user needs to do something.
+The badge uses the shared badge typography unless you set `size()` or `weight()` explicitly. Gray badges use the theme's neutral badge colors. A badge is not a button or link, adds no keyboard stop, and does not announce updates as a live region. Content remains escaped text. Use an action when the user needs to do something.
 
 The `badge()` method defaults to `false` and also takes a closure or an [expression](expressions). Pass `false` to return to ordinary text.
 

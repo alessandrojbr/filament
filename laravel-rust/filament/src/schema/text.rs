@@ -11,7 +11,7 @@ use crate::{Color, Context};
 pub enum TextSize {
     /// Extra small text.
     Xs,
-    /// Small text, which is the default.
+    /// Small text.
     #[default]
     Sm,
     /// Medium text.
@@ -33,7 +33,7 @@ impl From<TextSize> for Prop<TextSize> {
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
 pub enum TextWeight {
-    /// Normal weight, which is the default.
+    /// Normal weight.
     #[default]
     Normal,
     /// Medium weight.
@@ -56,8 +56,8 @@ pub struct Text {
     component: CustomComponent,
     content: Prop<String>,
     color: Prop<Color>,
-    size: Prop<TextSize>,
-    weight: Prop<TextWeight>,
+    size: Option<Prop<TextSize>>,
+    weight: Option<Prop<TextWeight>>,
     badge: Prop<bool>,
 }
 
@@ -71,8 +71,8 @@ impl Text {
             component: CustomComponent::new("text", ()),
             content: Prop::fixed(content.into()),
             color: Color::Gray.into(),
-            size: TextSize::Sm.into(),
-            weight: TextWeight::Normal.into(),
+            size: None,
+            weight: None,
             badge: false.into(),
         }
     }
@@ -94,17 +94,19 @@ impl Text {
         self
     }
 
-    /// Sets the font size: a [`TextSize`], a closure, or an expression. Defaults to [`TextSize::Sm`].
+    /// Sets the font size: a [`TextSize`], a closure, or an expression.
+    /// Without a size, ordinary text and badges use their shared typography defaults.
     #[must_use]
     pub fn size(mut self, size: impl Into<Prop<TextSize>>) -> Self {
-        self.size = size.into();
+        self.size = Some(size.into());
         self
     }
 
-    /// Sets the font weight: a [`TextWeight`], a closure, or an expression. Defaults to [`TextWeight::Normal`].
+    /// Sets the font weight: a [`TextWeight`], a closure, or an expression.
+    /// Without a weight, ordinary text and badges use their shared typography defaults.
     #[must_use]
     pub fn weight(mut self, weight: impl Into<Prop<TextWeight>>) -> Self {
-        self.weight = weight.into();
+        self.weight = Some(weight.into());
         self
     }
 
@@ -127,18 +129,16 @@ impl From<Text> for Component {
             badge,
         } = text;
 
-        let component = if let (Some(content), Some(color), Some(size), Some(weight), Some(badge)) = (
-            content.value(),
-            color.value(),
-            size.value(),
-            weight.value(),
-            badge.value(),
-        ) {
+        let component = if let (Some(content), Some(color), Some(badge)) =
+            (content.value(), color.value(), badge.value())
+            && size.as_ref().is_none_or(|size| size.value().is_some())
+            && weight.as_ref().is_none_or(|weight| weight.value().is_some())
+        {
             component.props(TextProps {
                 content: content.clone(),
                 color: *color,
-                size: *size,
-                weight: *weight,
+                size: size.as_ref().and_then(Prop::value).copied(),
+                weight: weight.as_ref().and_then(Prop::value).copied(),
                 badge: *badge,
             })
         } else {
@@ -152,17 +152,24 @@ impl From<Text> for Component {
                 );
 
                 async move {
-                    Props::new()
+                    let mut props = Props::new()
+                        .insert("size", None::<TextSize>)
+                        .insert("weight", None::<TextWeight>)
                         .prop("content", &content, &context)
                         .await?
                         .prop("color", &color, &context)
                         .await?
-                        .prop("size", &size, &context)
-                        .await?
-                        .prop("weight", &weight, &context)
-                        .await?
                         .prop("badge", &badge, &context)
-                        .await
+                        .await?;
+
+                    if let Some(size) = size {
+                        props = props.prop("size", &size, &context).await?;
+                    }
+                    if let Some(weight) = weight {
+                        props = props.prop("weight", &weight, &context).await?;
+                    }
+
+                    Ok(props)
                 }
             })
         };
@@ -175,7 +182,7 @@ impl From<Text> for Component {
 struct TextProps {
     content: String,
     color: Color,
-    size: TextSize,
-    weight: TextWeight,
+    size: Option<TextSize>,
+    weight: Option<TextWeight>,
     badge: bool,
 }

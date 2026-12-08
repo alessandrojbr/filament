@@ -187,8 +187,8 @@
                             "key": "choices.labels",
                             "props": {
                                 "color": "gray",
-                                "size": "sm",
-                                "weight": "normal",
+                                "size": null,
+                                "weight": null,
                                 "badge": false,
                                 "content": "2 labels"
                             }

@@ -94,12 +94,16 @@
     --fi-font-size-caption: 0.75rem;
     --fi-font-size-body: 0.875rem;
     --fi-font-size-title: 1rem;
+    --fi-font-size-lg: 1.125rem;
+    --fi-font-size-xl: 1.25rem;
     --fi-font-size-brand: 1.125rem;
     --fi-font-size-heading: 1.5rem;
     --fi-line-height-caption: 1rem;
     --fi-line-height-compact: 1.25rem;
     --fi-line-height-body: 1.5rem;
     --fi-line-height-title: 1.5rem;
+    --fi-line-height-lg: 1.75rem;
+    --fi-line-height-xl: 1.75rem;
     --fi-line-height-heading: 2rem;
     --fi-font-weight-body: 400;
     --fi-font-weight-medium: 500;

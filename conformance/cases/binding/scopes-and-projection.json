@@ -42,8 +42,8 @@
                                             "props": {
                                                 "content": "0:Original",
                                                 "color": "gray",
-                                                "size": "sm",
-                                                "weight": "normal",
+                                                "size": null,
+                                                "weight": null,
                                                 "badge": false
                                             }
                                         },
@@ -55,8 +55,8 @@
                                                     "props": {
                                                         "content": "0:Original",
                                                         "color": "gray",
-                                                        "size": "sm",
-                                                        "weight": "normal",
+                                                        "size": null,
+                                                        "weight": null,
                                                         "badge": false
                                                     }
                                                 }
@@ -70,8 +70,8 @@
                                                     "props": {
                                                         "content": "model-only",
                                                         "color": "gray",
-                                                        "size": "sm",
-                                                        "weight": "normal",
+                                                        "size": null,
+                                                        "weight": null,
                                                         "badge": false
                                                     }
                                                 }
@@ -85,8 +85,8 @@
                                                     "props": {
                                                         "content": "data-only",
                                                         "color": "gray",
-                                                        "size": "sm",
-                                                        "weight": "normal",
+                                                        "size": null,
+                                                        "weight": null,
                                                         "badge": false
                                                     }
                                                 }
@@ -100,8 +100,8 @@
                                                     "props": {
                                                         "content": "child-0:Original",
                                                         "color": "gray",
-                                                        "size": "sm",
-                                                        "weight": "normal",
+                                                        "size": null,
+                                                        "weight": null,
                                                         "badge": false
                                                     }
                                                 }
@@ -116,8 +116,8 @@
                                                     "props": {
                                                         "content": "data-only",
                                                         "color": "gray",
-                                                        "size": "sm",
-                                                        "weight": "normal",
+                                                        "size": null,
+                                                        "weight": null,
                                                         "badge": false
                                                     }
                                                 }
@@ -134,8 +134,8 @@
                                             "props": {
                                                 "content": "model-only",
                                                 "color": "gray",
-                                                "size": "sm",
-                                                "weight": "normal",
+                                                "size": null,
+                                                "weight": null,
                                                 "badge": false
                                             }
                                         }
@@ -149,8 +149,8 @@
                                             "props": {
                                                 "content": "data-only",
                                                 "color": "gray",
-                                                "size": "sm",
-                                                "weight": "normal",
+                                                "size": null,
+                                                "weight": null,
                                                 "badge": false
                                             }
                                         }

@@ -75,6 +75,8 @@ Derived tokens resolve where they are declared. Set shared scales on `:root`: ch
 | Body | `--fi-font-size-body` | `--fi-line-height-body` | Text and controls |
 | Compact body | `--fi-font-size-body` | `--fi-line-height-compact` | Field labels, buttons, navigation, options and supporting text |
 | Title | `--fi-font-size-title` | `--fi-line-height-title` | Section headings |
+| Large text | `--fi-font-size-lg` | `--fi-line-height-lg` | Text configured with `lg` |
+| Extra-large text | `--fi-font-size-xl` | `--fi-line-height-xl` | Text configured with `xl` |
 | Brand | `--fi-font-size-brand` | `--fi-line-height-title` | Panel brand |
 | Heading | `--fi-font-size-heading` | `--fi-line-height-heading` | Page heading |
 
