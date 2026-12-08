@@ -22,6 +22,64 @@ Filament provides these components:
 
 You may also build your own [custom components](custom-components).
 
+## Coloring text
+
+You may set a text's semantic color using `color()`:
+
+```rust
+use filament_laravel::Color;
+use filament_laravel::schema::Text;
+
+Text::new("Published")
+    .color(Color::Success)
+```
+
+Choose `Color::Gray` (the default), `Color::Primary`, `Color::Success`, `Color::Info`, `Color::Warning`, or `Color::Danger`. Gray keeps the ordinary text color. The other colors use the theme's palettes, with shades for light and dark mode. Color changes presentation only; include meaningful text rather than conveying a status through color alone.
+
+The `color()` method also takes a closure or an [expression](expressions), just as `content()` does:
+
+```rust
+use filament_laravel::Color;
+use filament_laravel::expr::{state, when};
+use filament_laravel::schema::Text;
+
+Text::new("Publication status")
+    .color(when(state("status").eq("published"), Color::Success, Color::Warning))
+```
+
+An application that overrides the theme's palettes must preserve readable contrast against its backgrounds. See the [shared UI text props](../../../ui/docs/02-pages-and-schemas.md#receiving-text-props) for the frontend contract.
+
+## Sizing and weighting text
+
+You may set the font size and weight independently:
+
+```rust
+use filament_laravel::schema::{Text, TextSize, TextWeight};
+
+Text::new("Publication summary")
+    .size(TextSize::Lg)
+    .weight(TextWeight::Semibold)
+```
+
+Sizes are `TextSize::Xs`, `Sm` (the default), `Md`, `Lg`, and `Xl`. Weights are `TextWeight::Normal` (the default), `Medium`, `Semibold`, and `Bold`. Both setters also take a closure or an [expression](expressions).
+
+## Showing text as a badge
+
+You may present text as a noninteractive badge:
+
+```rust
+use filament_laravel::Color;
+use filament_laravel::schema::Text;
+
+Text::new("Published")
+    .color(Color::Success)
+    .badge(true)
+```
+
+The badge keeps the text's size and weight; it changes only its presentation. It is not a button or link, adds no keyboard stop, and does not announce updates as a live region. Content remains escaped text. Use an action when the user needs to do something.
+
+The `badge()` method defaults to `false` and also takes a closure or an [expression](expressions). Pass `false` to return to ordinary text.
+
 ## Mixing component types
 
 Every component converts into `Component`, which `schema()` methods accept. A list holding components of different types needs `.into()`, or `Component::from()`, on each:

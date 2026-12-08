@@ -1,14 +1,64 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use super::{Component, CustomComponent};
-use crate::Context;
 use crate::forms::{Prop, Props};
+use crate::{Color, Context};
+
+/// A schema text's font size.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+#[non_exhaustive]
+pub enum TextSize {
+    /// Extra small text.
+    Xs,
+    /// Small text, which is the default.
+    #[default]
+    Sm,
+    /// Medium text.
+    Md,
+    /// Large text.
+    Lg,
+    /// Extra large text.
+    Xl,
+}
+
+impl From<TextSize> for Prop<TextSize> {
+    fn from(size: TextSize) -> Self {
+        Self::fixed(size)
+    }
+}
+
+/// A schema text's font weight.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+#[non_exhaustive]
+pub enum TextWeight {
+    /// Normal weight, which is the default.
+    #[default]
+    Normal,
+    /// Medium weight.
+    Medium,
+    /// Semibold weight.
+    Semibold,
+    /// Bold weight.
+    Bold,
+}
+
+impl From<TextWeight> for Prop<TextWeight> {
+    fn from(weight: TextWeight) -> Self {
+        Self::fixed(weight)
+    }
+}
 
 /// Shows a paragraph of text.
 #[derive(Clone, Debug)]
 pub struct Text {
     component: CustomComponent,
     content: Prop<String>,
+    color: Prop<Color>,
+    size: Prop<TextSize>,
+    weight: Prop<TextWeight>,
+    badge: Prop<bool>,
 }
 
 crate::component_builders!(Text);
@@ -20,6 +70,10 @@ impl Text {
         Self {
             component: CustomComponent::new("text", ()),
             content: Prop::fixed(content.into()),
+            color: Color::Gray.into(),
+            size: TextSize::Sm.into(),
+            weight: TextWeight::Normal.into(),
+            badge: false.into(),
         }
     }
 
@@ -31,21 +85,85 @@ impl Text {
         self.content = content.into();
         self
     }
+
+    /// Sets the semantic color: a [`Color`], a closure that works it out from the [`Context`],
+    /// or an [`Expr`](crate::expr::Expr) that the browser follows. Defaults to [`Color::Gray`].
+    #[must_use]
+    pub fn color(mut self, color: impl Into<Prop<Color>>) -> Self {
+        self.color = color.into();
+        self
+    }
+
+    /// Sets the font size: a [`TextSize`], a closure, or an expression. Defaults to [`TextSize::Sm`].
+    #[must_use]
+    pub fn size(mut self, size: impl Into<Prop<TextSize>>) -> Self {
+        self.size = size.into();
+        self
+    }
+
+    /// Sets the font weight: a [`TextWeight`], a closure, or an expression. Defaults to [`TextWeight::Normal`].
+    #[must_use]
+    pub fn weight(mut self, weight: impl Into<Prop<TextWeight>>) -> Self {
+        self.weight = weight.into();
+        self
+    }
+
+    /// Sets whether the text appears as a noninteractive badge. Defaults to `false`.
+    #[must_use]
+    pub fn badge(mut self, badge: impl Into<Prop<bool>>) -> Self {
+        self.badge = badge.into();
+        self
+    }
 }
 
 impl From<Text> for Component {
     fn from(text: Text) -> Self {
-        let Text { component, content } = text;
+        let Text {
+            component,
+            content,
+            color,
+            size,
+            weight,
+            badge,
+        } = text;
 
-        let component = if let Some(content) = content.value() {
+        let component = if let (Some(content), Some(color), Some(size), Some(weight), Some(badge)) = (
+            content.value(),
+            color.value(),
+            size.value(),
+            weight.value(),
+            badge.value(),
+        ) {
             component.props(TextProps {
                 content: content.clone(),
+                color: *color,
+                size: *size,
+                weight: *weight,
+                badge: *badge,
             })
         } else {
             component.props_using(move |context: Context| {
-                let content = content.clone();
+                let (content, color, size, weight, badge) = (
+                    content.clone(),
+                    color.clone(),
+                    size.clone(),
+                    weight.clone(),
+                    badge.clone(),
+                );
 
-                async move { Props::new().prop("content", &content, &context).await }
+                async move {
+                    Props::new()
+                        .prop("content", &content, &context)
+                        .await?
+                        .prop("color", &color, &context)
+                        .await?
+                        .prop("size", &size, &context)
+                        .await?
+                        .prop("weight", &weight, &context)
+                        .await?
+                        .prop("badge", &badge, &context)
+                        .await
+                }
             })
         };
 
@@ -56,4 +174,8 @@ impl From<Text> for Component {
 #[derive(Serialize)]
 struct TextProps {
     content: String,
+    color: Color,
+    size: TextSize,
+    weight: TextWeight,
+    badge: bool,
 }

@@ -31,7 +31,9 @@ func newBindingProbe() *bindingProbe {
 }
 
 func (*bindingProbe) Node() filamentlaravel.Node {
-	return filamentlaravel.Node{Type: "text", Props: map[string]any{"content": "Probe"}}
+	return filamentlaravel.Node{Type: "text", Props: map[string]any{
+		"content": "Probe", "color": "gray", "size": "sm", "weight": "normal", "badge": false,
+	}}
 }
 
 func (*bindingProbe) Methods() map[string]filamentlaravel.Method {

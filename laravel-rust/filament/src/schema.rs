@@ -17,7 +17,7 @@ use crate::forms::{AfterStateUpdated, CallbackFuture, Field, Form, IntoProps, Pr
 use crate::{Binding, Context};
 
 pub use section::Section;
-pub use text::Text;
+pub use text::{Text, TextSize, TextWeight};
 
 /// Adds the builders that every component shares, which
 /// [`CustomComponent`](crate::schema::CustomComponent) has, to `$type`: `key()`, `state_path()`,

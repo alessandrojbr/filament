@@ -1,6 +1,7 @@
 //! Filament for Laravel Rust applications.
 
 mod binding;
+mod color;
 mod context;
 pub mod expr;
 pub mod forms;
@@ -11,6 +12,7 @@ pub mod schema;
 mod tree;
 
 pub use binding::Binding;
+pub use color::Color;
 pub use context::Context;
 pub use page::Page;
 pub use panel::Panel;

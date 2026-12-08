@@ -18,8 +18,8 @@ use filament_laravel::expr::{all, any, case, state, switch, value, when};
 use filament_laravel::forms::{
     BoxFuture, Field, FieldBase, Form, InputType, Live, Props, Repeater, ResolvedField, Select, SelectOption, TextInput,
 };
-use filament_laravel::schema::{Component, CustomComponent, Section, Text};
-use filament_laravel::{Context, Page, Panel};
+use filament_laravel::schema::{Component, CustomComponent, Section, Text, TextSize, TextWeight};
+use filament_laravel::{Color, Context, Page, Panel};
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 use laravel::validation::InvalidInput;
@@ -124,6 +124,76 @@ fn fixture() -> Panel {
         binding::page(),
         persistence::page(),
         record_items(),
+        Page::new("text-colors").schema([text_colors()]),
+    ])
+}
+
+fn text_colors() -> Form {
+    Form::new("styling").schema([
+        Component::from(TextInput::new("status")),
+        Section::new("Publication")
+            .key("article")
+            .state_path("article")
+            .schema([
+                Component::from(TextInput::new("status")),
+                Text::new("Default").into(),
+                Text::new("Published")
+                    .color(Color::Success)
+                    .size(TextSize::Lg)
+                    .weight(TextWeight::Bold)
+                    .badge(true)
+                    .into(),
+                Text::new("")
+                    .content(when(state("status").eq("published"), "Published", "Draft"))
+                    .color(when(state("status").eq("published"), Color::Success, Color::Warning))
+                    .size(when(state("status").eq("published"), TextSize::Xl, TextSize::Xs))
+                    .weight(when(
+                        state("status").eq("published"),
+                        TextWeight::Semibold,
+                        TextWeight::Medium,
+                    ))
+                    .badge(state("status").eq("published"))
+                    .hidden(state("status").eq("hidden"))
+                    .into(),
+                Text::new("Server color")
+                    .color(|context: Context| async move {
+                        Ok(if context.get_string("status").as_deref() == Some("published") {
+                            Color::Success
+                        } else {
+                            Color::Danger
+                        })
+                    })
+                    .into(),
+                Text::new("Secret").color(Color::Danger).hidden(true).into(),
+                Text::new("Server typography")
+                    .size(|context: Context| async move {
+                        Ok(if context.get_string("status").as_deref() == Some("published") {
+                            TextSize::Md
+                        } else {
+                            TextSize::Lg
+                        })
+                    })
+                    .weight(|context: Context| async move {
+                        Ok(if context.get_string("status").as_deref() == Some("published") {
+                            TextWeight::Bold
+                        } else {
+                            TextWeight::Normal
+                        })
+                    })
+                    .badge(|context: Context| async move {
+                        Ok(context.get_string("status").as_deref() == Some("published"))
+                    })
+                    .into(),
+                Text::new("Reset")
+                    .size(TextSize::Xl)
+                    .size(TextSize::Sm)
+                    .weight(TextWeight::Bold)
+                    .weight(TextWeight::Normal)
+                    .badge(true)
+                    .badge(false)
+                    .into(),
+            ])
+            .into(),
     ])
 }
 

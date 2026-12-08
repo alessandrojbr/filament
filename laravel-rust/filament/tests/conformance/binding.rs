@@ -137,51 +137,54 @@ pub(super) fn page() -> Page {
 }
 
 fn probe() -> CustomComponent {
-    CustomComponent::new("text", json!({ "content": "Probe" }))
-        .key("probe")
-        .method(
-            "inspect",
-            |context: Context, _: Value| async move { description(&context) },
-        )
-        .method("readonly", |context: Context, _: Value| async move {
-            context.rebind(BindingPost {
-                id: "read".to_owned(),
-                ..Default::default()
-            })
+    CustomComponent::new(
+        "text",
+        json!({ "content": "Probe", "color": "gray", "size": "sm", "weight": "normal", "badge": false }),
+    )
+    .key("probe")
+    .method(
+        "inspect",
+        |context: Context, _: Value| async move { description(&context) },
+    )
+    .method("readonly", |context: Context, _: Value| async move {
+        context.rebind(BindingPost {
+            id: "read".to_owned(),
+            ..Default::default()
         })
-        .method("wrong", |context: Context, _: Value| async move {
-            context.record::<BindingUser>()?;
-            Ok(())
+    })
+    .method("wrong", |context: Context, _: Value| async move {
+        context.record::<BindingUser>()?;
+        Ok(())
+    })
+    .write_method("replace", |context: Context, _: Value| async move {
+        context.rebind(BindingPost {
+            id: "written".to_owned(),
+            title: "From a method".to_owned(),
+            ..Default::default()
+        })?;
+        description(&context)
+    })
+    .write_method("switch", |context: Context, _: Value| async move {
+        context.set("headline", "second");
+        Ok(())
+    })
+    .write_method("change", |context: Context, _: Value| async move {
+        context.set("headline", "changed");
+        context.rebind(BindingPost {
+            id: "written".to_owned(),
+            title: "From a method".to_owned(),
+            ..Default::default()
+        })?;
+        description(&context)
+    })
+    .write_method("overflow", |context: Context, _: Value| async move {
+        context.set("rows", json!(["a", "b"]));
+        context.rebind(BindingPost {
+            id: "rejected".to_owned(),
+            title: "Too many items".to_owned(),
+            ..Default::default()
         })
-        .write_method("replace", |context: Context, _: Value| async move {
-            context.rebind(BindingPost {
-                id: "written".to_owned(),
-                title: "From a method".to_owned(),
-                ..Default::default()
-            })?;
-            description(&context)
-        })
-        .write_method("switch", |context: Context, _: Value| async move {
-            context.set("headline", "second");
-            Ok(())
-        })
-        .write_method("change", |context: Context, _: Value| async move {
-            context.set("headline", "changed");
-            context.rebind(BindingPost {
-                id: "written".to_owned(),
-                title: "From a method".to_owned(),
-                ..Default::default()
-            })?;
-            description(&context)
-        })
-        .write_method("overflow", |context: Context, _: Value| async move {
-            context.set("rows", json!(["a", "b"]));
-            context.rebind(BindingPost {
-                id: "rejected".to_owned(),
-                title: "Too many items".to_owned(),
-                ..Default::default()
-            })
-        })
+    })
 }
 
 fn methods(binding: Binding) -> Form {

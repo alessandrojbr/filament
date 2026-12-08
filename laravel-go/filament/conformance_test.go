@@ -484,6 +484,51 @@ func conformanceFixture() *filamentlaravel.Panel {
 				map[string]any{"_record": 13, "body": "Second", "parts": []any{}},
 			}}, nil
 		})),
+		filamentlaravel.NewPage("text-colors").Schema(conformanceTextColors()),
+	)
+}
+
+func conformanceTextColors() *filamentlaravel.Form {
+	return filamentlaravel.NewForm("styling").Schema(
+		filamentlaravel.NewTextInput("status"),
+		filamentlaravel.NewSection("Publication").Key("article").StatePath("article").Schema(
+			filamentlaravel.NewTextInput("status"),
+			filamentlaravel.NewText("Default"),
+			filamentlaravel.NewText("Published").Color(filamentlaravel.ColorSuccess).Size(filamentlaravel.TextSizeLg).Weight(filamentlaravel.TextWeightBold).Badge(true),
+			filamentlaravel.NewText("").
+				Content(filamentlaravel.When(filamentlaravel.State("status").Eq("published"), "Published", "Draft")).
+				Color(filamentlaravel.When(filamentlaravel.State("status").Eq("published"), filamentlaravel.ColorSuccess, filamentlaravel.ColorWarning)).
+				Size(filamentlaravel.When(filamentlaravel.State("status").Eq("published"), filamentlaravel.TextSizeXl, filamentlaravel.TextSizeXs)).
+				Weight(filamentlaravel.When(filamentlaravel.State("status").Eq("published"), filamentlaravel.TextWeightSemibold, filamentlaravel.TextWeightMedium)).
+				Badge(filamentlaravel.State("status").Eq("published")).
+				Hidden(filamentlaravel.State("status").Eq("hidden")),
+			filamentlaravel.NewText("Server color").Color(func(ctx *filamentlaravel.Context) (filamentlaravel.Color, error) {
+				if ctx.String("status") == "published" {
+					return filamentlaravel.ColorSuccess, nil
+				}
+
+				return filamentlaravel.ColorDanger, nil
+			}),
+			filamentlaravel.NewText("Secret").Color(filamentlaravel.ColorDanger).Hidden(true),
+			filamentlaravel.NewText("Server typography").
+				Size(func(ctx *filamentlaravel.Context) (filamentlaravel.TextSize, error) {
+					if ctx.String("status") == "published" {
+						return filamentlaravel.TextSizeMd, nil
+					}
+					return filamentlaravel.TextSizeLg, nil
+				}).
+				Weight(func(ctx *filamentlaravel.Context) (filamentlaravel.TextWeight, error) {
+					if ctx.String("status") == "published" {
+						return filamentlaravel.TextWeightBold, nil
+					}
+					return filamentlaravel.TextWeightNormal, nil
+				}).
+				Badge(func(ctx *filamentlaravel.Context) (bool, error) {
+					return ctx.String("status") == "published", nil
+				}),
+			filamentlaravel.NewText("Reset").Size(filamentlaravel.TextSizeXl).Size(filamentlaravel.TextSizeSm).
+				Weight(filamentlaravel.TextWeightBold).Weight(filamentlaravel.TextWeightNormal).Badge(true).Badge(false),
+		),
 	)
 }
 
